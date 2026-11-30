@@ -846,6 +846,10 @@ document.getElementById('checkoutForm').addEventListener('submit',async e=>{
  let {data:{user}}=await supabaseClient.auth.getUser();
  if(!user){msg.textContent='Entre na sua conta antes de finalizar o pedido.';closeCart();goToAccount();return}
  if(!cart.length){msg.textContent='Sua sacola está vazia.';return}
+ if(!kbBlackActive()&&cart.some(i=>Number(i.originalPrice)>Number(i.price))){
+  cart=cart.map(i=>({...i,price:Number(i.originalPrice||i.price)}));saveCart();renderCart();document.getElementById('kbBlackBanner')?.classList.add('hidden');
+  msg.textContent='A KB BLACK terminou. Os preços voltaram ao normal; confira o total e finalize novamente.';return;
+ }
  let zone=document.getElementById('buyerZone').value,rate=rates[zone],payment=document.getElementById('buyerPayment').value;
  if(!zone){msg.textContent='Selecione sua região de entrega.';return}
  if(!payment){msg.textContent='Selecione a forma de pagamento.';return}
