@@ -294,12 +294,30 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 .hero h1{line-height:.98;padding:0 0 .08em;margin:22px 0 26px;overflow:visible;overflow-wrap:normal}
 .hero p{display:block;height:auto;max-height:none;overflow:visible;white-space:normal;overflow-wrap:anywhere;word-break:normal;line-height:1.9;margin:18px 0 0;padding:2px 0;font-size:clamp(14px,3.8vw,16px)}
 @media(max-width:650px){.menu-drawer-head{padding:calc(26px + env(safe-area-inset-top)) 20px 22px}.menu-drawer-links{padding:14px 14px}.site-menu a,.site-menu button{min-height:50px;padding:15px 12px;line-height:1.5;white-space:normal;overflow-wrap:anywhere}.menu-drawer-footer{margin:8px 18px 0;padding:16px}.hero{padding:52px 6% 64px} .hero h1{line-height:1.02;letter-spacing:-2.5px;margin:24px 0 28px}.hero p{line-height:1.9;font-size:15px}}
+
+/* KB BLACK — campanha temporária, identidade vinho/preto/dourado */
+.kb-black-banner{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:13px 16px;background:linear-gradient(110deg,#10070b 0%,#35101d 48%,#10070b 100%);border-bottom:1px solid #9b7842;color:#f6e7c5;text-align:center;font-family:"DM Sans",sans-serif}
+.kb-black-banner:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,#d5ad6220,transparent);pointer-events:none}
+.kb-black-banner .kb-black-mark{font-size:10px;font-weight:800;letter-spacing:2px;color:#d9b76c}
+.kb-black-banner strong{font-family:"Manrope",sans-serif;font-size:13px;letter-spacing:1.5px;color:#fff4d5}
+.kb-black-banner .kb-black-detail{font-size:10px;letter-spacing:1.1px;color:#e5d5b7}
+.kb-black-banner .kb-black-separator{color:#d9b76c}
+.kb-black-price{display:inline-flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.kb-black-price del{font-size:.72em;color:#bca9a7;font-weight:500}
+.kb-black-price strong{font-size:1.12em;color:#e4c17b;font-weight:900}
+.kb-black-price small{display:inline-block;padding:4px 6px;border:1px solid #9b7842;background:#2a1019;color:#f5d991;font-size:9px;font-weight:900;letter-spacing:.8px}
+.product-card-info .price .kb-black-price{margin-top:0}
+.detail-price .kb-black-price{font-size:inherit}
+@media(max-width:600px){.kb-black-banner{gap:7px;padding:12px 10px}.kb-black-banner .kb-black-mark{font-size:9px}.kb-black-banner strong{font-size:12px}.kb-black-banner .kb-black-detail{font-size:9px;letter-spacing:.7px}}
+
 </style>
 </head>
 <body>
 <div id="storeClosedOverlay" class="store-closed-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="storeClosedTitle"><div class="store-closed-card"><div class="logo">KB<span style="color:var(--red)">.</span> CLOSET 🍒</div><h1 id="storeClosedTitle">SITE TRANCADO!</h1><p class="store-instagram">Verifique nosso Instagram<br><a href="https://www.instagram.com/kb.closet061/" target="_blank" rel="noopener">@kb.closet061</a></p><form id="storeUnlockForm" onsubmit="unlockStore(event)"><label for="storeAccessPassword">Senha de acesso</label><input id="storeAccessPassword" type="password" autocomplete="current-password" required placeholder="Digite a senha"><button class="submit" type="submit" id="storeUnlockButton">DESTRAVAR</button><p id="storeUnlockMessage" role="status" class="store-unlock-message"></p></form></div></div>
 <div class="topline" aria-label="Too hot to be basic. Seu próximo look favorito. KB Closet"><div class="topline-track"><div class="topline-copy"><span>TOO HOT TO BE BASIC 🍒</span><span class="marquee-separator">✦</span><span>SEU PRÓXIMO LOOK FAVORITO</span><span class="marquee-separator">✦</span><span>KB CLOSET</span><span class="marquee-separator">✦</span></div><div class="topline-copy" aria-hidden="true"><span>TOO HOT TO BE BASIC 🍒</span><span class="marquee-separator">✦</span><span>SEU PRÓXIMO LOOK FAVORITO</span><span class="marquee-separator">✦</span><span>KB CLOSET</span><span class="marquee-separator">✦</span></div></div>
 <div id="cartToast" class="cart-toast" role="status" aria-live="polite"><span id="cartToastText">Adicionado à sacola!</span><button type="button" onclick="openCart()">VER SACOLA</button></div>
+<div id="kbBlackBanner" class="kb-black-banner" role="status" aria-label="KB Black Friday: 10 por cento de desconto por três dias"><span class="kb-black-mark">KB CLOSET</span><span class="kb-black-separator">✦</span><strong>ESTAMOS EM BLACK FRIDAY</strong><span class="kb-black-separator">✦</span><span class="kb-black-detail">10% OFF EM TODAS AS PEÇAS</span><span class="kb-black-separator">✦</span><span class="kb-black-detail">30 NOV — 02 DEZ</span></div>
+
 <header>
 <button class="menu-toggle" type="button" id="menuToggle" aria-label="Abrir menu" aria-expanded="false" onclick="toggleSiteMenu()"><span></span><span></span><span></span></button>
 <div class="logo">KB<span>.</span> CLOSET</div>
@@ -702,6 +720,7 @@ async function loadProducts(category=''){
  let {data,error}=await query;
  if(error){grid.innerHTML='<p>As novidades estão sendo preparadas. ❤️‍🔥</p>';return}
  products=data||[];
+ cart=cart.map(item=>{const product=products.find(p=>String(p.id)===String(item.id));return product?{...item,originalPrice:Number(product.price),price:kbBlackPrice(product.price)}:item;});saveCart();
  if(!products.length){grid.innerHTML='<p>Em breve, novidades por aqui. ❤️‍🔥</p>';return}
  const {data:variants}=await supabaseClient.from('product_variants').select('id,product_id,color,size,stock').in('product_id',products.map(p=>p.id));
  adminProductVariants={};productVariants={};(variants||[]).forEach(v=>{(adminProductVariants[v.product_id]||(adminProductVariants[v.product_id]=[])).push(v);(productVariants[v.product_id]||(productVariants[v.product_id]=[])).push(v)});
@@ -711,11 +730,20 @@ function isProductSoldOut(p){
  const vars=productVariants[p.id]||[];
  return vars.length?vars.every(v=>Number(v.stock||0)<=0):Number(p.stock||0)<=0;
 }
+function kbBlackActive(){
+ const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo'}).format(new Date());
+ return today>='2026-11-30'&&today<='2026-12-02';
+}
+function kbBlackPrice(price){const base=Number(price||0);return kbBlackActive()?Math.round(base*0.90*100)/100:base}
+function kbBlackPriceMarkup(price){
+ const base=Number(price||0),sale=kbBlackPrice(base);
+ return kbBlackActive()?'<span class="kb-black-price"><del>'+money(base)+'</del><strong>'+money(sale)+'</strong><small>10% OFF</small></span>':money(base);
+}
 function renderProductCard(p){
  const photos=Array.isArray(p.image_urls)&&p.image_urls.length?p.image_urls:(p.image_url?[p.image_url]:[]);
  const image=photos.length?'<img src="'+safe(photos[0])+'" alt="'+safe(p.name)+'" loading="lazy">':'✦';
  const soldOut=isProductSoldOut(p),badge=soldOut?'<span class="product-soldout-badge">ESGOTADO</span>':'';
- return '<article class="product" role="button" tabindex="0" onclick="openProductDetail(\''+p.id+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openProductDetail(\''+p.id+'\')}"><div class="product-card-art">'+image+badge+'</div><div class="product-card-info"><strong>'+safe(p.name)+'</strong><small>'+safe(p.category||'KB Closet')+'</small><span class="price">'+money(p.price)+'</span></div></article>';
+ return '<article class="product" role="button" tabindex="0" onclick="openProductDetail(\''+p.id+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openProductDetail(\''+p.id+'\')}"><div class="product-card-art">'+image+badge+'</div><div class="product-card-info"><strong>'+safe(p.name)+'</strong><small>'+safe(p.category||'KB Closet')+'</small><span class="price">'+kbBlackPriceMarkup(p.price)+'</span></div></article>';
 }
 function openProductDetail(id){
  const p=products.find(x=>String(x.id)===String(id));if(!p)return;
@@ -729,7 +757,7 @@ function openProductDetail(id){
   selectors='<label>Cor</label><select class="variant-select" id="color-'+p.id+'" onchange="updateVariantOptions(\''+p.id+'\')">'+colors.map(v=>'<option value="'+safe(v)+'">'+safe(v)+'</option>').join('')+'</select><label>Tamanho</label><select class="variant-select" id="size-'+p.id+'" onchange="updateVariantStock(\''+p.id+'\')"></select><div class="variant-stock hidden" id="stock-'+p.id+'"></div>';
  }else selectors='<label>Cor</label><select class="variant-select" id="color-'+p.id+'"><option>Única</option></select><label>Tamanho</label><select class="variant-select" id="size-'+p.id+'"><option>Tamanho único</option></select>';
  const soldOutBadge=isProductSoldOut(p)?'<div class="product-soldout-detail">ESGOTADO</div>':'';
- document.getElementById('productDetailContent').innerHTML='<div class="detail-layout">'+gallery+'<div class="detail-info"><div class="eyebrow">'+safe(p.category||'KB CLOSET')+'</div><h2>'+safe(p.name)+'</h2>'+soldOutBadge+'<div class="detail-description">'+safe(p.description||'')+'</div><div class="detail-price">'+money(p.price)+'</div>'+selectors+'<button class="buy" onclick="addToCart(\''+p.id+'\')">ADICIONAR À SACOLA</button></div></div>';
+ document.getElementById('productDetailContent').innerHTML='<div class="detail-layout">'+gallery+'<div class="detail-info"><div class="eyebrow">'+safe(p.category||'KB CLOSET')+'</div><h2>'+safe(p.name)+'</h2>'+soldOutBadge+'<div class="detail-description">'+safe(p.description||'')+'</div><div class="detail-price">'+kbBlackPriceMarkup(p.price)+'</div>'+selectors+'<button class="buy" onclick="addToCart(\''+p.id+'\')">ADICIONAR À SACOLA</button></div></div>';
  document.getElementById('productDetail').classList.remove('hidden');document.body.style.overflow='hidden';
  if(vars.length)updateVariantOptions(p.id);
 }
@@ -763,8 +791,8 @@ function addToCart(id){
  if(vars.length&&!variant){document.getElementById('storeMessage').textContent='Escolha uma cor e um tamanho disponíveis.';return}
  if(variant&&Number(variant.stock)<1){document.getElementById('storeMessage').textContent='Essa combinação está esgotada.';return}
  const cartKey=variant?String(p.id)+'_'+variant.id:String(p.id);let item=cart.find(x=>(x.cartKey||String(x.id))===cartKey);
- if(item){if(variant&&item.quantity>=Number(variant.stock)){document.getElementById('storeMessage').textContent='Não há mais estoque dessa combinação.';return}item.quantity++}
- else cart.push({cartKey,id:p.id,variant_id:variant?.id||null,color:variant?.color||color,size:variant?.size||size,name:p.name,price:Number(p.price),quantity:1});
+ if(item){item.originalPrice=Number(p.price);item.price=kbBlackPrice(p.price);if(variant&&item.quantity>=Number(variant.stock)){document.getElementById('storeMessage').textContent='Não há mais estoque dessa combinação.';return}item.quantity++}
+ else cart.push({cartKey,id:p.id,variant_id:variant?.id||null,color:variant?.color||color,size:variant?.size||size,name:p.name,originalPrice:Number(p.price),price:kbBlackPrice(p.price),quantity:1});
  saveCart();document.getElementById('storeMessage').textContent='Peça adicionada à sua sacola! ❤️‍🔥';showCartToast('ADICIONADO À SACOLA! ❤️‍🔥 '+p.name)
 }
 function openCart(){renderCart();document.getElementById('cartLayer').classList.remove('hidden')}
@@ -772,7 +800,7 @@ function closeCart(){document.getElementById('cartLayer').classList.add('hidden'
 function renderCart(){
  let el=document.getElementById('cartItems');
  if(!cart.length)el.innerHTML='<p>Sua sacola está vazia.</p>';
- else el.innerHTML=cart.map(i=>`<div class="cart-row"><strong>${safe(i.name)}</strong><br>Cor: ${safe(i.color||'Única')} • Tamanho: ${safe(i.size||'Tamanho único')}<br>${money(i.price)} × ${i.quantity}
+ else el.innerHTML=cart.map(i=>`<div class="cart-row"><strong>${safe(i.name)}</strong><br>Cor: ${safe(i.color||'Única')} • Tamanho: ${safe(i.size||'Tamanho único')}<br>${kbBlackActive()&&Number(i.originalPrice)>Number(i.price)?'<del>'+money(i.originalPrice)+'</del> <strong>'+money(i.price)+'</strong>':money(i.price)} × ${i.quantity}
  <button onclick="changeQty('${i.cartKey||i.id}',-1)">−</button><button onclick="changeQty('${i.cartKey||i.id}',1)">+</button>
  <button onclick="removeItem('${i.cartKey||i.id}')">REMOVER</button></div>`).join('');
  document.getElementById('cartSubtotal').textContent='Subtotal: '+money(cart.reduce((s,i)=>s+i.price*i.quantity,0));
@@ -1167,6 +1195,7 @@ supabaseClient.auth.onAuthStateChange((event) => {
   setTimeout(refreshAuth, 0);
 });
 
+if(!kbBlackActive())document.getElementById('kbBlackBanner')?.classList.add('hidden');
 refreshAuth();loadProducts();saveCart();
 </script>
 </body>
