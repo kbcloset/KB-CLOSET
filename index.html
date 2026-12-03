@@ -316,7 +316,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 <div id="storeClosedOverlay" class="store-closed-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="storeClosedTitle"><div class="store-closed-card"><div class="logo">KB<span style="color:var(--red)">.</span> CLOSET 🍒</div><h1 id="storeClosedTitle">SITE TRANCADO!</h1><p class="store-instagram">Verifique nosso Instagram<br><a href="https://www.instagram.com/kb.closet061/" target="_blank" rel="noopener">@kb.closet061</a></p><form id="storeUnlockForm" onsubmit="unlockStore(event)"><label for="storeAccessPassword">Senha de acesso</label><input id="storeAccessPassword" type="password" autocomplete="current-password" required placeholder="Digite a senha"><button class="submit" type="submit" id="storeUnlockButton">DESTRAVAR</button><p id="storeUnlockMessage" role="status" class="store-unlock-message"></p></form></div></div>
 <div class="topline" aria-label="Too hot to be basic. Seu próximo look favorito. KB Closet"><div class="topline-track"><div class="topline-copy"><span>TOO HOT TO BE BASIC 🍒</span><span class="marquee-separator">✦</span><span>SEU PRÓXIMO LOOK FAVORITO</span><span class="marquee-separator">✦</span><span>KB CLOSET</span><span class="marquee-separator">✦</span></div><div class="topline-copy" aria-hidden="true"><span>TOO HOT TO BE BASIC 🍒</span><span class="marquee-separator">✦</span><span>SEU PRÓXIMO LOOK FAVORITO</span><span class="marquee-separator">✦</span><span>KB CLOSET</span><span class="marquee-separator">✦</span></div></div>
 <div id="cartToast" class="cart-toast" role="status" aria-live="polite"><span id="cartToastText">Adicionado à sacola!</span><button type="button" onclick="openCart()">VER SACOLA</button></div>
-<div id="kbBlackBanner" class="kb-black-banner" role="status" aria-label="KB Black Friday: 10 por cento de desconto por três dias"><span class="kb-black-mark">KB CLOSET</span><span class="kb-black-separator">✦</span><strong>ESTAMOS EM BLACK FRIDAY</strong><span class="kb-black-separator">✦</span><span class="kb-black-detail">10% OFF EM TODAS AS PEÇAS</span><span class="kb-black-separator">✦</span><span class="kb-black-detail">30 NOV — 02 DEZ</span></div>
+<div id="kbBlackBanner" class="kb-black-banner" role="status" aria-label="KB Black Friday: 10 por cento de desconto até 5 de dezembro"><span class="kb-black-mark">KB CLOSET</span><span class="kb-black-separator">✦</span><strong>ESTAMOS EM BLACK FRIDAY</strong><span class="kb-black-separator">✦</span><span class="kb-black-detail">10% OFF EM TODAS AS PEÇAS</span><span class="kb-black-separator">✦</span><span class="kb-black-detail">30 NOV — 05 DEZ</span></div>
 
 <header>
 <button class="menu-toggle" type="button" id="menuToggle" aria-label="Abrir menu" aria-expanded="false" onclick="toggleSiteMenu()"><span></span><span></span><span></span></button>
@@ -732,7 +732,7 @@ function isProductSoldOut(p){
 }
 function kbBlackActive(){
  const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo'}).format(new Date());
- return today>='2026-11-30'&&today<='2026-12-02';
+ return today>='2026-11-30'&&today<='2026-12-05';
 }
 function kbBlackPrice(price){const base=Number(price||0);return kbBlackActive()?Math.round(base*0.90*100)/100:base}
 function kbBlackPriceMarkup(price){
