@@ -487,6 +487,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 <h2>SUA SACOLA</h2>
 <div id="cartItems"></div>
 <h3 id="cartSubtotal">Subtotal: R$ 0,00</h3>
+ <p id="cartPixDiscount" class="message" style="margin:4px 0 14px"></p>
 <form id="checkoutForm">
 <label>Nome completo</label><input id="buyerName" required>
 <label>WhatsApp</label><input id="buyerPhone" type="tel" required>
@@ -735,6 +736,8 @@ function kbBlackActive(){
  return today>='2026-11-30'&&today<='2026-12-05';
 }
 function kbBlackPrice(price){const base=Number(price||0);return kbBlackActive()?Math.round(base*0.90*100)/100:base}
+ function pixDiscountActive(){const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo'}).format(new Date());return today<='2027-01-31'}
+ function pixUnitPrice(price){return pixDiscountActive()?Math.round(Number(price||0)*0.95*100)/100:Number(price||0)}
 function kbBlackPriceMarkup(price){
  const base=Number(price||0),sale=kbBlackPrice(base);
  return kbBlackActive()?'<span class="kb-black-price"><del>'+money(base)+'</del><strong>'+money(sale)+'</strong><small>10% OFF</small></span>':money(base);
@@ -803,16 +806,23 @@ function renderCart(){
  else el.innerHTML=cart.map(i=>`<div class="cart-row"><strong>${safe(i.name)}</strong><br>Cor: ${safe(i.color||'Única')} • Tamanho: ${safe(i.size||'Tamanho único')}<br>${kbBlackActive()&&Number(i.originalPrice)>Number(i.price)?'<del>'+money(i.originalPrice)+'</del> <strong>'+money(i.price)+'</strong>':money(i.price)} × ${i.quantity}
  <button onclick="changeQty('${i.cartKey||i.id}',-1)">−</button><button onclick="changeQty('${i.cartKey||i.id}',1)">+</button>
  <button onclick="removeItem('${i.cartKey||i.id}')">REMOVER</button></div>`).join('');
- document.getElementById('cartSubtotal').textContent='Subtotal: '+money(cart.reduce((s,i)=>s+i.price*i.quantity,0));
+ const pixSelected=document.getElementById('buyerPayment')?.value==='pix';
+ const subtotal=cart.reduce((s,i)=>s+i.price*i.quantity,0),pixSubtotal=cart.reduce((s,i)=>s+pixUnitPrice(i.price)*i.quantity,0);
+ document.getElementById('cartSubtotal').textContent='Subtotal: '+money(subtotal);
+ const discountEl=document.getElementById('cartPixDiscount');
+ if(discountEl)discountEl.textContent=pixSelected&&pixDiscountActive()?'Desconto de 5% no Pix: -'+money(subtotal-pixSubtotal):'';
  updateDelivery();
 }
 function changeQty(key,n){let i=cart.find(x=>String(x.cartKey||x.id)===String(key));if(i)i.quantity+=n;if(i&&i.quantity<=0)cart=cart.filter(x=>String(x.cartKey||x.id)!==String(key));saveCart();renderCart()}
 function removeItem(key){cart=cart.filter(x=>String(x.cartKey||x.id)!==String(key));saveCart();renderCart()}
 function updateDelivery(){
- let zone=document.getElementById('buyerZone').value,rate=rates[zone],subtotal=cart.reduce((s,i)=>s+i.price*i.quantity,0);
- document.getElementById('deliveryInfo').textContent=zone?(zone==='Retirada'?'Retirada na KB Closet, das 10h às 18h. Sem taxa de entrega. Total: '+money(subtotal):rate===null?'Pedido pode ser finalizado normalmente. Quando o pedido estiver pronto, a KB Closet entrará em contato; então você poderá chamar seu Uber e pagar diretamente ao motorista.':'Entrega: '+money(rate)+' • Total: '+money(subtotal+rate)):'Selecione a região ou retirada para calcular o total.';
+ let zone=document.getElementById('buyerZone').value,rate=rates[zone],payment=document.getElementById('buyerPayment').value,subtotal=cart.reduce((s,i)=>s+i.price*i.quantity,0);
+ const pixSubtotal=cart.reduce((s,i)=>s+pixUnitPrice(i.price)*i.quantity,0),discount=payment==='pix'&&pixDiscountActive()?subtotal-pixSubtotal:0,itemsTotal=subtotal-discount,total=itemsTotal+(Number(rate)||0);
+ const promo=discount>0?' • Desconto Pix de 5%: -'+money(discount):'';
+ document.getElementById('deliveryInfo').textContent=zone?(zone==='Retirada'?'Retirada na KB Closet, das 10h às 18h. Sem taxa de entrega.'+promo+' Total: '+money(total):rate===null?'Pedido pode ser finalizado normalmente. Quando o pedido estiver pronto, a KB Closet entrará em contato; então você poderá chamar seu Uber e pagar diretamente ao motorista.'+promo+' Total dos produtos: '+money(itemsTotal):'Entrega: '+money(rate)+promo+' • Total: '+money(total)):'Selecione a região ou retirada para calcular o total.';
 }
 document.getElementById('buyerZone').addEventListener('change',updateDelivery);
+document.getElementById('buyerPayment').addEventListener('change',renderCart);
 let currentPixOrder=null;
 function showPixPanel(){document.getElementById('pixPanel').classList.remove('hidden')}
 async function generatePixForOrder(orderId){
@@ -853,7 +863,7 @@ document.getElementById('checkoutForm').addEventListener('submit',async e=>{
  let zone=document.getElementById('buyerZone').value,rate=rates[zone],payment=document.getElementById('buyerPayment').value;
  if(!zone){msg.textContent='Selecione sua região de entrega.';return}
  if(!payment){msg.textContent='Selecione a forma de pagamento.';return}
- let payload={p_customer_name:document.getElementById('buyerName').value.trim(),p_phone:document.getElementById('buyerPhone').value.trim(),p_address:document.getElementById('buyerAddress').value.trim(),p_delivery_zone:zone,p_items:cart.map(i=>({product_id:i.id,variant_id:i.variant_id,color:i.color,size:i.size,quantity:i.quantity}))};
+ let payload={p_customer_name:document.getElementById('buyerName').value.trim(),p_phone:document.getElementById('buyerPhone').value.trim(),p_address:document.getElementById('buyerAddress').value.trim(),p_delivery_zone:zone,p_items:cart.map(i=>({product_id:i.id,variant_id:i.variant_id,color:i.color,size:i.size,quantity:i.quantity})),p_payment_method:payment};
  let {data,error}=await supabaseClient.rpc('create_store_order',payload);
  if(error){
    const detail=String(error.message||'');
@@ -864,8 +874,6 @@ document.getElementById('checkoutForm').addEventListener('submit',async e=>{
    }else msg.textContent='Não foi possível registrar: '+detail;
    return;
   }
- let {error:paymentError}=await supabaseClient.rpc('set_order_payment_method',{p_order_id:data,p_payment_method:payment});
- if(paymentError){msg.textContent='Pedido #'+data+' foi criado, mas não conseguimos salvar a forma de pagamento. Não envie outro pedido; fale com a KB Closet.';return}
  cart=[];saveCart();renderCart();
  if(payment==='pix'){
    msg.textContent='Pedido #'+data+' registrado. Preparando seu Pix...';
