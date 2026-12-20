@@ -318,13 +318,14 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 .kb-clearance-banner b{color:#ffd18d;font-size:13px}
 @media(max-width:600px){.kb-clearance-banner{gap:8px 11px;padding:12px 4%;font-size:10px}.kb-clearance-banner strong{width:100%;font-size:13px;order:-1}.kb-clearance-banner .clearance-brand{width:100%}}
 
+.kb-black-banner .kb-black-detail del{color:#c9b7b7;font-size:.9em;margin-right:4px}.kb-black-banner .kb-black-detail b{color:#f5d991;font-size:1.08em}@media(max-width:600px){#kbClearanceBanner{gap:7px;padding:12px 10px}#kbClearanceBanner strong{font-size:13px}#kbClearanceBanner .kb-black-detail{font-size:10px;letter-spacing:.5px}}
 </style>
 </head>
 <body>
 <div id="storeClosedOverlay" class="store-closed-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="storeClosedTitle"><div class="store-closed-card"><div class="logo">KB<span style="color:var(--red)">.</span> CLOSET 🍒</div><h1 id="storeClosedTitle">SITE TRANCADO!</h1><p class="store-instagram">Verifique nosso Instagram<br><a href="https://www.instagram.com/kb.closet061/" target="_blank" rel="noopener">@kb.closet061</a></p><form id="storeUnlockForm" onsubmit="unlockStore(event)"><label for="storeAccessPassword">Senha de acesso</label><input id="storeAccessPassword" type="password" autocomplete="current-password" required placeholder="Digite a senha"><button class="submit" type="submit" id="storeUnlockButton">DESTRAVAR</button><p id="storeUnlockMessage" role="status" class="store-unlock-message"></p></form></div></div>
 <div class="topline" aria-label="Too hot to be basic. Seu próximo look favorito. KB Closet"><div class="topline-track"><div class="topline-copy"><span>TOO HOT TO BE BASIC 🍒</span><span class="marquee-separator">✦</span><span>SEU PRÓXIMO LOOK FAVORITO</span><span class="marquee-separator">✦</span><span>KB CLOSET</span><span class="marquee-separator">✦</span></div><div class="topline-copy" aria-hidden="true"><span>TOO HOT TO BE BASIC 🍒</span><span class="marquee-separator">✦</span><span>SEU PRÓXIMO LOOK FAVORITO</span><span class="marquee-separator">✦</span><span>KB CLOSET</span><span class="marquee-separator">✦</span></div></div>
 <div id="cartToast" class="cart-toast" role="status" aria-live="polite"><span id="cartToastText">Adicionado à sacola!</span><button type="button" onclick="openCart()">VER SACOLA</button></div>
-<div id="kbClearanceBanner" class="kb-clearance-banner" role="status" aria-label="Queimão de estoque KB Closet: Conjunto Amélie 70 reais, Conjunto Olivia 90 reais e Vestido Lizzy 95 reais"><span class="clearance-brand">KB. CLOSET 🍒</span><span class="clearance-star">✦</span><strong>QUEIMÃO DE ESTOQUE</strong><span class="clearance-star">✦</span><span>AMÉLIE <b>R$ 70</b></span><span class="clearance-star">✦</span><span>OLIVIA <b>R$ 90</b></span><span class="clearance-star">✦</span><span>LIZZY <b>R$ 95</b></span></div>
+<div id="kbClearanceBanner" class="kb-black-banner" role="status" aria-label="Estamos em queimão de estoque: Amélie de 129,90 por 70 reais, Olivia de 129,90 por 90 reais e Lizzy de 129,90 por 95 reais"><span class="kb-black-mark">KB CLOSET</span><span class="kb-black-separator">✦</span><strong>ESTAMOS EM QUEIMÃO!</strong><span class="kb-black-separator">✦</span><span class="kb-black-detail">AMÉLIE: <del>R$ 129,90</del> <b>R$ 70,00</b></span><span class="kb-black-separator">✦</span><span class="kb-black-detail">OLIVIA: <del>R$ 129,90</del> <b>R$ 90,00</b></span><span class="kb-black-separator">✦</span><span class="kb-black-detail">LIZZY: <del>R$ 129,90</del> <b>R$ 95,00</b></span></div>
 
 <header>
 <button class="menu-toggle" type="button" id="menuToggle" aria-label="Abrir menu" aria-expanded="false" onclick="toggleSiteMenu()"><span></span><span></span><span></span></button>
@@ -739,22 +740,23 @@ function isProductSoldOut(p){
  const vars=productVariants[p.id]||[];
  return vars.length?vars.every(v=>Number(v.stock||0)<=0):Number(p.stock||0)<=0;
 }
-function kbBlackActive(){
- const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo'}).format(new Date());
- return today>='2026-11-30'&&today<='2026-12-05';
+function kbClearanceOriginalPrice(name){
+ const n=String(name||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();
+ if(n.includes('amelie')||n.includes('olivia')||n.includes('lizzy'))return 129.90;
+ return null;
 }
-function kbBlackPrice(price){const base=Number(price||0);return kbBlackActive()?Math.round(base*0.90*100)/100:base}
+function kbBlackPrice(price){return Number(price||0)}
  function pixDiscountActive(){const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo'}).format(new Date());return today<='2027-01-31'}
  function pixUnitPrice(price){return pixDiscountActive()?Math.round(Number(price||0)*0.95*100)/100:Number(price||0)}
-function kbBlackPriceMarkup(price){
- const base=Number(price||0),sale=kbBlackPrice(base);
- return kbBlackActive()?'<span class="kb-black-price"><del>'+money(base)+'</del><strong>'+money(sale)+'</strong><small>10% OFF</small></span>':money(base);
+function kbBlackPriceMarkup(price,name){
+ const current=Number(price||0),original=kbClearanceOriginalPrice(name);
+ return original!==null?'<span class="kb-black-price"><del>'+money(original)+'</del><strong>'+money(current)+'</strong><small>QUEIMÃO</small></span>':money(current);
 }
 function renderProductCard(p){
  const photos=Array.isArray(p.image_urls)&&p.image_urls.length?p.image_urls:(p.image_url?[p.image_url]:[]);
  const image=photos.length?'<img src="'+safe(photos[0])+'" alt="'+safe(p.name)+'" loading="lazy">':'✦';
  const soldOut=isProductSoldOut(p),badge=soldOut?'<span class="product-soldout-badge">ESGOTADO</span>':'';
- return '<article class="product" role="button" tabindex="0" onclick="openProductDetail(\''+p.id+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openProductDetail(\''+p.id+'\')}"><div class="product-card-art">'+image+badge+'</div><div class="product-card-info"><strong>'+safe(p.name)+'</strong><small>'+safe(p.category||'KB Closet')+'</small><span class="price">'+kbBlackPriceMarkup(p.price)+'</span></div></article>';
+ return '<article class="product" role="button" tabindex="0" onclick="openProductDetail(\''+p.id+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openProductDetail(\''+p.id+'\')}"><div class="product-card-art">'+image+badge+'</div><div class="product-card-info"><strong>'+safe(p.name)+'</strong><small>'+safe(p.category||'KB Closet')+'</small><span class="price">'+kbBlackPriceMarkup(p.price,p.name)+'</span></div></article>';
 }
 function openProductDetail(id){
  const p=products.find(x=>String(x.id)===String(id));if(!p)return;
@@ -768,7 +770,7 @@ function openProductDetail(id){
   selectors='<label>Cor</label><select class="variant-select" id="color-'+p.id+'" onchange="updateVariantOptions(\''+p.id+'\')">'+colors.map(v=>'<option value="'+safe(v)+'">'+safe(v)+'</option>').join('')+'</select><label>Tamanho</label><select class="variant-select" id="size-'+p.id+'" onchange="updateVariantStock(\''+p.id+'\')"></select><div class="variant-stock hidden" id="stock-'+p.id+'"></div>';
  }else selectors='<label>Cor</label><select class="variant-select" id="color-'+p.id+'"><option>Única</option></select><label>Tamanho</label><select class="variant-select" id="size-'+p.id+'"><option>Tamanho único</option></select>';
  const soldOutBadge=isProductSoldOut(p)?'<div class="product-soldout-detail">ESGOTADO</div>':'';
- document.getElementById('productDetailContent').innerHTML='<div class="detail-layout">'+gallery+'<div class="detail-info"><div class="eyebrow">'+safe(p.category||'KB CLOSET')+'</div><h2>'+safe(p.name)+'</h2>'+soldOutBadge+'<div class="detail-description">'+safe(p.description||'')+'</div><div class="detail-price">'+kbBlackPriceMarkup(p.price)+'</div>'+selectors+'<button class="buy" onclick="addToCart(\''+p.id+'\')">ADICIONAR À SACOLA</button></div></div>';
+ document.getElementById('productDetailContent').innerHTML='<div class="detail-layout">'+gallery+'<div class="detail-info"><div class="eyebrow">'+safe(p.category||'KB CLOSET')+'</div><h2>'+safe(p.name)+'</h2>'+soldOutBadge+'<div class="detail-description">'+safe(p.description||'')+'</div><div class="detail-price">'+kbBlackPriceMarkup(p.price,p.name)+'</div>'+selectors+'<button class="buy" onclick="addToCart(\''+p.id+'\')">ADICIONAR À SACOLA</button></div></div>';
  document.getElementById('productDetail').classList.remove('hidden');document.body.style.overflow='hidden';
  if(vars.length)updateVariantOptions(p.id);
 }
@@ -1215,7 +1217,7 @@ supabaseClient.auth.onAuthStateChange((event) => {
   setTimeout(refreshAuth, 0);
 });
 
-if(!kbBlackActive())document.getElementById('kbBlackBanner')?.classList.add('hidden');
+document.getElementById('kbClearanceBanner')?.classList.remove('hidden');
 refreshAuth();loadProducts();saveCart();
 </script>
 </body>
