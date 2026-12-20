@@ -305,7 +305,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 .kb-black-price{display:inline-flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .kb-black-price del{font-size:.72em;color:#bca9a7;font-weight:500}
 .kb-black-price strong{font-size:1.12em;color:#e4c17b;font-weight:900}
-.kb-black-price small{display:inline-block;padding:4px 6px;border:1px solid #9b7842;background:#2a1019;color:#f5d991;font-size:9px;font-weight:900;letter-spacing:.8px}
+.kb-black-price small{display:none}
 .product-card-info .price .kb-black-price{margin-top:0}
 .detail-price .kb-black-price{font-size:inherit}
 @media(max-width:600px){.kb-black-banner{gap:7px;padding:12px 10px}.kb-black-banner .kb-black-mark{font-size:9px}.kb-black-banner strong{font-size:12px}.kb-black-banner .kb-black-detail{font-size:9px;letter-spacing:.7px}}
@@ -740,13 +740,16 @@ function isProductSoldOut(p){
  const vars=productVariants[p.id]||[];
  return vars.length?vars.every(v=>Number(v.stock||0)<=0):Number(p.stock||0)<=0;
 }
+function kbNormalizeProductName(name){
+ return String(name||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();
+}
 function kbClearanceOriginalPrice(name){
- const n=String(name||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();
+ const n=kbNormalizeProductName(name);
  if(n.includes('amelie')||n.includes('olivia')||n.includes('lizzy'))return 129.90;
  return null;
 }
 function kbClearanceSalePrice(name,fallback){
- const n=String(name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ const n=kbNormalizeProductName(name);
  if(n.includes('amelie'))return 70;
  if(n.includes('olivia'))return 90;
  if(n.includes('lizzy'))return 95;
@@ -757,7 +760,7 @@ function kbBlackPrice(price,name){return kbClearanceSalePrice(name,price)}
  function pixUnitPrice(price){return pixDiscountActive()?Math.round(Number(price||0)*0.95*100)/100:Number(price||0)}
 function kbBlackPriceMarkup(price,name){
  const current=kbBlackPrice(price,name),original=kbClearanceOriginalPrice(name);
- return original!==null?'<span class="kb-black-price"><del>'+money(original)+'</del><strong>'+money(current)+'</strong><small>QUEIMÃO</small></span>':money(current);
+ return original!==null?'<span class="kb-black-price"><del>'+money(original)+'</del><strong>'+money(current)+'</strong></span>':money(current);
 }
 function renderProductCard(p){
  const photos=Array.isArray(p.image_urls)&&p.image_urls.length?p.image_urls:(p.image_url?[p.image_url]:[]);
