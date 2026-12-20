@@ -741,7 +741,7 @@ function isProductSoldOut(p){
  return vars.length?vars.every(v=>Number(v.stock||0)<=0):Number(p.stock||0)<=0;
 }
 function kbNormalizeProductName(name){
- return String(name||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();
+ return String(name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 }
 function kbClearanceOriginalPrice(name){
  const n=kbNormalizeProductName(name);
