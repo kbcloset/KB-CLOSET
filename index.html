@@ -310,13 +310,21 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 .detail-price .kb-black-price{font-size:inherit}
 @media(max-width:600px){.kb-black-banner{gap:7px;padding:12px 10px}.kb-black-banner .kb-black-mark{font-size:9px}.kb-black-banner strong{font-size:12px}.kb-black-banner .kb-black-detail{font-size:9px;letter-spacing:.7px}}
 
+
+.kb-clearance-banner{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px 18px;padding:14px 5%;background:linear-gradient(100deg,#3b0b1a,#16090e 52%,#4a1022);border-top:1px solid #8d4258;border-bottom:1px solid #8d4258;color:#fff4ec;text-align:center;font-size:11px;letter-spacing:1.1px;font-weight:800}
+.kb-clearance-banner strong{color:#ff9eae;font-size:14px;letter-spacing:2px}
+.kb-clearance-banner .clearance-brand{color:#ffcad4;font-size:10px;letter-spacing:1.5px}
+.kb-clearance-banner .clearance-star{color:#d99a57}
+.kb-clearance-banner b{color:#ffd18d;font-size:13px}
+@media(max-width:600px){.kb-clearance-banner{gap:8px 11px;padding:12px 4%;font-size:10px}.kb-clearance-banner strong{width:100%;font-size:13px;order:-1}.kb-clearance-banner .clearance-brand{width:100%}}
+
 </style>
 </head>
 <body>
 <div id="storeClosedOverlay" class="store-closed-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="storeClosedTitle"><div class="store-closed-card"><div class="logo">KB<span style="color:var(--red)">.</span> CLOSET 🍒</div><h1 id="storeClosedTitle">SITE TRANCADO!</h1><p class="store-instagram">Verifique nosso Instagram<br><a href="https://www.instagram.com/kb.closet061/" target="_blank" rel="noopener">@kb.closet061</a></p><form id="storeUnlockForm" onsubmit="unlockStore(event)"><label for="storeAccessPassword">Senha de acesso</label><input id="storeAccessPassword" type="password" autocomplete="current-password" required placeholder="Digite a senha"><button class="submit" type="submit" id="storeUnlockButton">DESTRAVAR</button><p id="storeUnlockMessage" role="status" class="store-unlock-message"></p></form></div></div>
 <div class="topline" aria-label="Too hot to be basic. Seu próximo look favorito. KB Closet"><div class="topline-track"><div class="topline-copy"><span>TOO HOT TO BE BASIC 🍒</span><span class="marquee-separator">✦</span><span>SEU PRÓXIMO LOOK FAVORITO</span><span class="marquee-separator">✦</span><span>KB CLOSET</span><span class="marquee-separator">✦</span></div><div class="topline-copy" aria-hidden="true"><span>TOO HOT TO BE BASIC 🍒</span><span class="marquee-separator">✦</span><span>SEU PRÓXIMO LOOK FAVORITO</span><span class="marquee-separator">✦</span><span>KB CLOSET</span><span class="marquee-separator">✦</span></div></div>
 <div id="cartToast" class="cart-toast" role="status" aria-live="polite"><span id="cartToastText">Adicionado à sacola!</span><button type="button" onclick="openCart()">VER SACOLA</button></div>
-<div id="kbBlackBanner" class="kb-black-banner" role="status" aria-label="KB Black Friday: 10 por cento de desconto até 5 de dezembro"><span class="kb-black-mark">KB CLOSET</span><span class="kb-black-separator">✦</span><strong>ESTAMOS EM BLACK FRIDAY</strong><span class="kb-black-separator">✦</span><span class="kb-black-detail">10% OFF EM TODAS AS PEÇAS</span><span class="kb-black-separator">✦</span><span class="kb-black-detail">30 NOV — 05 DEZ</span></div>
+<div id="kbClearanceBanner" class="kb-clearance-banner" role="status" aria-label="Queimão de estoque KB Closet: Conjunto Amélie 70 reais, Conjunto Olivia 90 reais e Vestido Lizzy 95 reais"><span class="clearance-brand">KB. CLOSET 🍒</span><span class="clearance-star">✦</span><strong>QUEIMÃO DE ESTOQUE</strong><span class="clearance-star">✦</span><span>AMÉLIE <b>R$ 70</b></span><span class="clearance-star">✦</span><span>OLIVIA <b>R$ 90</b></span><span class="clearance-star">✦</span><span>LIZZY <b>R$ 95</b></span></div>
 
 <header>
 <button class="menu-toggle" type="button" id="menuToggle" aria-label="Abrir menu" aria-expanded="false" onclick="toggleSiteMenu()"><span></span><span></span><span></span></button>
