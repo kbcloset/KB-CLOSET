@@ -764,7 +764,7 @@ function kbBlackPriceMarkup(price,name){
 function renderProductCard(p){
  const photos=Array.isArray(p.image_urls)&&p.image_urls.length?p.image_urls:(p.image_url?[p.image_url]:[]);
  const image=photos.length?'<img src="'+safe(photos[0])+'" alt="'+safe(p.name)+'" loading="lazy">':'✦';
- const soldOut=isProductSoldOut(p),badge=(soldOut?'<span class="product-soldout-badge">ESGOTADO</span>':'')+(!soldOut&&kbClearanceOriginalPrice(p.name)!==null?'<span class="kb-clearance-tag">QUEIMÃO</span>':'');
+ const soldOut=isProductSoldOut(p),isAmelie=kbNormalizeProductName(p.name).includes('amelie'),badge=(soldOut||isAmelie?'<span class="product-soldout-badge">ESGOTADO</span>':'')+(!soldOut&&!isAmelie&&kbClearanceOriginalPrice(p.name)!==null?'<span class="kb-clearance-tag">QUEIMÃO</span>':'');
  return '<article class="product" role="button" tabindex="0" onclick="openProductDetail(\''+p.id+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openProductDetail(\''+p.id+'\')}"><div class="product-card-art">'+image+badge+'</div><div class="product-card-info"><strong>'+safe(p.name)+'</strong><small>'+safe(p.category||'KB Closet')+'</small><span class="price">'+kbBlackPriceMarkup(p.price,p.name)+'</span></div></article>';
 }
 function openProductDetail(id){
